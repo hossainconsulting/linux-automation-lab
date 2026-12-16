@@ -1,0 +1,23 @@
+---
+- name: P01 - bootstrap the ansible service account
+  hosts: prod
+  become: true
+  tasks:
+    - name: Create the ansible user
+      ansible.builtin.user:
+        name: ansible
+        comment: Ansible automation account
+        shell: /bin/bash
+
+    - name: Install the control node public key
+      ansible.posix.authorized_key:
+        user: ansible
+        key: "{{ lookup('ansible.builtin.file', '~/.ssh/id_ed25519_lab.pub') }}"
+
+    - name: Passwordless sudo for ansible (validated before it is saved)
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/ansible
+        content: |
+          ansible ALL=(ALL) NOPASSWD: ALL
+        mode: '0440'
+        validate: /usr/sbin/visudo -cf %s
