@@ -1,0 +1,43 @@
+---
+- name: Install Apache HTTP Server (httpd)
+  ansible.builtin.dnf:
+    name: httpd
+    state: present
+
+- name: Check whether httpd binary is installed
+  ansible.builtin.stat:
+    path: /usr/sbin/httpd
+  register: webserver_httpd_bin
+
+- name: Deploy web index page from template
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    owner: root
+    group: root
+    mode: "0644"
+  when: not ansible_check_mode or webserver_httpd_bin.stat.exists
+
+- name: Deploy health check endpoint
+  ansible.builtin.copy:
+    content: "ok\n"
+    dest: "/var/www/html{{ webserver_health_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: not ansible_check_mode or webserver_httpd_bin.stat.exists
+
+- name: Ensure httpd is started and enabled
+  ansible.builtin.service:
+    name: httpd
+    state: started
+    enabled: true
+  when: not ansible_check_mode or webserver_httpd_bin.stat.exists
+
+- name: Allow HTTP traffic in firewalld
+  ansible.posix.firewalld:
+    zone: "{{ webserver_firewalld_zone }}"
+    service: http
+    permanent: true
+    immediate: true
+    state: enabled

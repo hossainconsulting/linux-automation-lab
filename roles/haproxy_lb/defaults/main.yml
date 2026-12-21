@@ -1,0 +1,8 @@
+---
+haproxy_frontend_port: 80
+haproxy_balance_algorithm: roundrobin
+haproxy_backend_group: webservers
+haproxy_backend_port: 80
+haproxy_health_path: "/healthz"
+haproxy_firewalld_zone: public
+haproxy_connect_any_boolean: true

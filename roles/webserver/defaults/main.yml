@@ -1,0 +1,5 @@
+---
+webserver_org_name: "Northside Logistics"
+webserver_port: 80
+webserver_health_path: "/healthz"
+webserver_firewalld_zone: public

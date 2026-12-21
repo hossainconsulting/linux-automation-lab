@@ -1,0 +1,79 @@
+---
+- name: P03 - verify webservers tier
+  hosts: webservers
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Gather service facts on webservers
+      ansible.builtin.service_facts:
+
+    - name: Query local health endpoint
+      ansible.builtin.uri:
+        url: "http://127.0.0.1{{ webserver_health_path }}"
+        return_content: true
+      register: p03_web_health
+
+    - name: Query local index page
+      ansible.builtin.uri:
+        url: "http://127.0.0.1/"
+        return_content: true
+      register: p03_web_index
+
+    - name: Assert httpd service, health endpoint, and rendered identity
+      ansible.builtin.assert:
+        that:
+          - "'httpd.service' in ansible_facts.services"
+          - "ansible_facts.services['httpd.service'].state == 'running'"
+          - "ansible_facts.selinux.mode == 'enforcing'"
+          - "p03_web_health.status == 200"
+          - "p03_web_health.content | trim == 'ok'"
+          - "p03_web_index.status == 200"
+          - "inventory_hostname in p03_web_index.content"
+        fail_msg: "Webserver verification failed on {{ inventory_hostname }}."
+        success_msg: "Webserver verification passed on {{ inventory_hostname }}."
+
+- name: P03 - verify HAProxy tier and end-to-end round-robin balancing
+  hosts: proxy
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Gather service facts on proxy
+      ansible.builtin.service_facts:
+
+    - name: Validate HAProxy configuration file
+      ansible.builtin.command:
+        cmd: /usr/sbin/haproxy -c -f /etc/haproxy/haproxy.cfg
+      changed_when: false
+
+    - name: Check SELinux boolean haproxy_connect_any
+      ansible.builtin.command:
+        cmd: /usr/sbin/getsebool haproxy_connect_any
+      register: p03_sebool
+      changed_when: false
+
+    - name: Probe proxy HTTP endpoint from control node (6 requests)
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/"
+        return_content: true
+      delegate_to: localhost
+      become: false
+      loop: "{{ range(0, 6) | list }}"
+      register: p03_proxy_probes
+
+    - name: Collect proxied response bodies
+      ansible.builtin.set_fact:
+        p03_proxy_statuses: "{{ p03_proxy_probes.results | map(attribute='status') | list }}"
+        p03_proxy_bodies: "{{ p03_proxy_probes.results | map(attribute='content') | join('\n') }}"
+
+    - name: Assert HAProxy service, SELinux policy, and round-robin across webservers
+      ansible.builtin.assert:
+        that:
+          - "'haproxy.service' in ansible_facts.services"
+          - "ansible_facts.services['haproxy.service'].state == 'running'"
+          - "ansible_facts.selinux.mode == 'enforcing'"
+          - "'--> on' in p03_sebool.stdout"
+          - "p03_proxy_statuses | unique == [200]"
+          - "'node2' in p03_proxy_bodies"
+          - "'node3' in p03_proxy_bodies"
+        fail_msg: "HAProxy end-to-end verification failed on {{ inventory_hostname }}."
+        success_msg: "HAProxy verified on {{ inventory_hostname }}: all 6 requests returned 200 and balanced across node2 and node3."

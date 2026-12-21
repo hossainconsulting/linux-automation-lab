@@ -1,0 +1,52 @@
+---
+- name: Install HAProxy
+  ansible.builtin.dnf:
+    name: haproxy
+    state: present
+
+- name: Check whether haproxy binary is installed
+  ansible.builtin.stat:
+    path: /usr/sbin/haproxy
+  register: haproxy_bin
+
+- name: Gather service facts to check for conflicting port 80 services
+  ansible.builtin.service_facts:
+
+- name: Stop and disable inherited httpd on proxy hosts to free port 80
+  ansible.builtin.service:
+    name: httpd
+    state: stopped
+    enabled: false
+  when: "'httpd.service' in ansible_facts.services"
+
+- name: Enable SELinux boolean haproxy_connect_any
+  ansible.posix.seboolean:
+    name: haproxy_connect_any
+    state: "{{ haproxy_connect_any_boolean }}"
+    persistent: true
+
+- name: Deploy validated HAProxy configuration
+  ansible.builtin.template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "{{ '/usr/sbin/haproxy -c -f %s' if haproxy_bin.stat.exists else omit }}"
+  when: not ansible_check_mode or haproxy_bin.stat.exists
+  notify: Reload haproxy
+
+- name: Ensure haproxy is started and enabled
+  ansible.builtin.service:
+    name: haproxy
+    state: started
+    enabled: true
+  when: not ansible_check_mode or haproxy_bin.stat.exists
+
+- name: Allow HTTP traffic in firewalld
+  ansible.posix.firewalld:
+    zone: "{{ haproxy_firewalld_zone }}"
+    service: http
+    permanent: true
+    immediate: true
+    state: enabled

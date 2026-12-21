@@ -1,0 +1,12 @@
+---
+- name: P03 - deploy Apache webservers on webservers group
+  hosts: webservers
+  become: true
+  roles:
+    - role: webserver
+
+- name: P03 - deploy HAProxy reverse proxy on proxy group
+  hosts: proxy
+  become: true
+  roles:
+    - role: haproxy_lb
