@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ webserver_org_name }} — {{ inventory_hostname }}</title>
+</head>
+<body>
+  <h1>{{ webserver_org_name }}</h1>
+  <p>Served by: <strong>{{ inventory_hostname }}</strong> ({{ ansible_host | default(ansible_default_ipv4.address | default('unknown')) }})</p>
+  <p>Groups: {{ group_names | join(', ') }}</p>
+</body>
+</html>
