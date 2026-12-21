@@ -14,6 +14,7 @@ RHEL 9, ansible-core 2.14, VirtualBox linked clones on an internal network.
 
 ## Projects
 - [x] **P01: Stand up the managed-node estate**: three nodes, an `ansible` service account with key login and validated sudoers, and an idempotent bootstrap (second run `changed=0`). See `playbooks/p01-bootstrap.yml` and `docs/runbooks/p01-lab-build.md`.
+- [x] **P02: Baseline host hardening and time sync**: `rhel-system-roles.timesync` plus reusable `roles/base_hardening/` (SELinux enforcing, `firewalld`, validated `/etc/ssh/sshd_config.d/01-hardening.conf`, managed MOTD), idempotent apply (`changed=0` on rerun), and read-only verification (`playbooks/p02-verify.yml`) passed across `node1`–`node3`. See `playbooks/p02-baseline.yml`, `docs/tickets/TKT-102.md`, and `docs/runbooks/p02-baseline-hardening.md`.
 
 ## Contributors
 

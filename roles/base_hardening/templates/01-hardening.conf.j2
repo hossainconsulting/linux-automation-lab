@@ -1,0 +1,8 @@
+# Managed by Ansible (roles/base_hardening) - do not edit manually.
+# Prefixed 01- so directives take precedence over /etc/ssh/sshd_config.d/50-redhat.conf.
+
+PermitRootLogin {{ base_hardening_sshd_permit_root_login }}
+PasswordAuthentication {{ base_hardening_sshd_password_authentication }}
+PubkeyAuthentication {{ base_hardening_sshd_pubkey_authentication }}
+KbdInteractiveAuthentication {{ base_hardening_sshd_kbd_interactive_authentication }}
+MaxAuthTries {{ base_hardening_sshd_max_auth_tries }}
