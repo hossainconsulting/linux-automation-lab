@@ -1,0 +1,41 @@
+---
+- name: P02 - verify baseline host hardening and time synchronization
+  hosts: prod
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Check SSH hardening drop-in file
+      ansible.builtin.stat:
+        path: /etc/ssh/sshd_config.d/01-hardening.conf
+      register: p02_sshd_dropin
+
+    - name: Read effective sshd configuration
+      ansible.builtin.command:
+        cmd: /usr/sbin/sshd -T
+      register: p02_sshd_effective
+      changed_when: false
+
+    - name: Read MOTD banner
+      ansible.builtin.slurp:
+        src: /etc/motd
+      register: p02_motd
+
+    - name: Assert baseline services, SELinux, SSH hardening, and MOTD
+      ansible.builtin.assert:
+        that:
+          - "'chronyd.service' in ansible_facts.services"
+          - "ansible_facts.services['chronyd.service'].state == 'running'"
+          - "'firewalld.service' in ansible_facts.services"
+          - "ansible_facts.services['firewalld.service'].state == 'running'"
+          - "ansible_facts.selinux.status == 'enabled'"
+          - "ansible_facts.selinux.mode == 'enforcing'"
+          - "p02_sshd_dropin.stat.exists"
+          - "p02_sshd_dropin.stat.mode == '0600'"
+          - "'permitrootlogin no' in p02_sshd_effective.stdout_lines"
+          - "'passwordauthentication no' in p02_sshd_effective.stdout_lines"
+          - "'Northside Logistics' in (p02_motd.content | b64decode)"
+        fail_msg: "One or more P02 baseline hardening assertions failed on {{ inventory_hostname }}."
+        success_msg: "All P02 baseline hardening assertions passed on {{ inventory_hostname }}."

@@ -1,0 +1,7 @@
+---
+- name: P02 - configure time synchronization and baseline host hardening
+  hosts: prod
+  become: true
+  roles:
+    - role: rhel-system-roles.timesync
+    - role: base_hardening

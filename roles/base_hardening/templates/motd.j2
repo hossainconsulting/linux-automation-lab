@@ -1,0 +1,7 @@
+======================================================================
+  {{ base_hardening_org_name }} - Managed Linux Host
+  Host:   {{ inventory_hostname }} ({{ ansible_host | default(ansible_default_ipv4.address | default('unknown')) }})
+  Groups: {{ group_names | join(', ') }}
+  Notice: Configuration is managed by Ansible (linux-automation-lab).
+          Local manual changes may be overwritten.
+======================================================================
