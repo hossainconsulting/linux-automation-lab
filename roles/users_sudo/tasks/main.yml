@@ -1,0 +1,64 @@
+---
+- name: Ensure managed operational groups exist
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+    gid: "{{ item.gid }}"
+    state: present
+  loop: "{{ p04_groups }}"
+
+- name: Ensure managed operational users exist with Vault-sourced password hashes
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    uid: "{{ item.uid }}"
+    comment: "{{ item.comment }}"
+    groups: "{{ item.groups }}"
+    append: false
+    shell: "{{ item.shell }}"
+    password: "{{ vault_user_password_hashes[item.name] }}"
+    state: present
+  loop: "{{ p04_users }}"
+  no_log: true
+
+- name: Ensure offboarded accounts are removed
+  ansible.builtin.user:
+    name: "{{ item }}"
+    state: absent
+    remove: true
+  loop: "{{ p04_absent_users }}"
+
+- name: Deploy validated sudoers policy for opsadmin across prod
+  ansible.builtin.template:
+    src: 20-opsadmin.j2
+    dest: /etc/sudoers.d/20-opsadmin
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+
+- name: Deploy validated least-privilege sudoers policy for webops on webservers
+  ansible.builtin.template:
+    src: 30-webops.j2
+    dest: /etc/sudoers.d/30-webops
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+  when: "'webservers' in group_names"
+
+- name: Deploy validated least-privilege sudoers policy for proxyops on proxy
+  ansible.builtin.template:
+    src: 30-proxyops.j2
+    dest: /etc/sudoers.d/30-proxyops
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+  when: "'proxy' in group_names"
+
+- name: Ensure shared SGID operations directory exists
+  ansible.builtin.file:
+    path: "{{ p04_shared_dir }}"
+    state: directory
+    owner: root
+    group: "{{ p04_shared_dir_group }}"
+    mode: "{{ p04_shared_dir_mode }}"

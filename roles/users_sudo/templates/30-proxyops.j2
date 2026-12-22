@@ -1,0 +1,3 @@
+# Managed by Ansible (roles/users_sudo) - do not edit manually.
+Defaults:%proxyops use_pty, logfile="/var/log/sudo.log"
+%proxyops ALL=(root) NOPASSWD: /usr/bin/systemctl status haproxy, /usr/bin/systemctl reload haproxy, /usr/bin/systemctl restart haproxy, /usr/sbin/haproxy -c -f /etc/haproxy/haproxy.cfg, /usr/bin/journalctl -u haproxy*

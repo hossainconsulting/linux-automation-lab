@@ -1,0 +1,43 @@
+---
+p04_groups:
+  - name: opsadmin
+    gid: 3001
+  - name: webops
+    gid: 3002
+  - name: proxyops
+    gid: 3003
+  - name: auditors
+    gid: 3004
+
+p04_users:
+  - name: ops_lead
+    uid: 3101
+    comment: "Northside Logistics Ops Lead"
+    groups:
+      - opsadmin
+    shell: /bin/bash
+  - name: web_eng
+    uid: 3102
+    comment: "Northside Logistics Web Engineer"
+    groups:
+      - webops
+    shell: /bin/bash
+  - name: proxy_eng
+    uid: 3103
+    comment: "Northside Logistics Proxy Engineer"
+    groups:
+      - proxyops
+    shell: /bin/bash
+  - name: audit_ro
+    uid: 3104
+    comment: "Northside Logistics Read-Only Auditor"
+    groups:
+      - auditors
+    shell: /bin/bash
+
+p04_absent_users:
+  - temp_contractor
+
+p04_shared_dir: /srv/northside/ops
+p04_shared_dir_group: opsadmin
+p04_shared_dir_mode: "2775"

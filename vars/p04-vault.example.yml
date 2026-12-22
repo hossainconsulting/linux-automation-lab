@@ -1,0 +1,8 @@
+---
+# Example schema for vars/p04-vault.yml (encrypt with `ansible-vault encrypt vars/p04-vault.yml`).
+# Generate SHA-512 hashes with: python3 -c 'import crypt, getpass; print(crypt.crypt(getpass.getpass(), crypt.mksalt(crypt.METHOD_SHA512)))'
+vault_user_password_hashes:
+  ops_lead: "$6$<salt>$<sha512-hash>"
+  web_eng: "$6$<salt>$<sha512-hash>"
+  proxy_eng: "$6$<salt>$<sha512-hash>"
+  audit_ro: "$6$<salt>$<sha512-hash>"

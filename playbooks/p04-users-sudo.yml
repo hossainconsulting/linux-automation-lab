@@ -1,0 +1,9 @@
+---
+- name: P04 - manage users, groups, least-privilege sudo, and Vault credentials
+  hosts: prod
+  become: true
+  vars_files:
+    - ../vars/p04-users.yml
+    - ../vars/p04-vault.yml
+  roles:
+    - role: users_sudo
