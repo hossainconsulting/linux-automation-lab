@@ -1,0 +1,7 @@
+---
+p04_groups: []
+p04_users: []
+p04_absent_users: []
+p04_shared_dir: /srv/northside/ops
+p04_shared_dir_group: opsadmin
+p04_shared_dir_mode: "2775"

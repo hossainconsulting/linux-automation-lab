@@ -1,0 +1,3 @@
+# Managed by Ansible (roles/users_sudo) - do not edit manually.
+Defaults:%webops use_pty, logfile="/var/log/sudo.log"
+%webops ALL=(root) NOPASSWD: /usr/bin/systemctl status httpd, /usr/bin/systemctl reload httpd, /usr/bin/systemctl restart httpd, /usr/bin/journalctl -u httpd*
