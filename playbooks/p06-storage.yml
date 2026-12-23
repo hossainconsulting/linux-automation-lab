@@ -1,0 +1,41 @@
+---
+- name: P06 - exports volume (LVM + XFS)
+  hosts: node3
+  become: true
+  vars:
+    data_disk: /dev/sdb
+    lv_size: 2g
+  tasks:
+    - name: Stop if the data disk is missing
+      ansible.builtin.assert:
+        that: ansible_facts['devices']['sdb'] is defined
+        fail_msg: "No sdb on this host, refusing to continue"
+
+    - name: Install lvm2
+      ansible.builtin.dnf:
+        name: lvm2
+        state: present
+
+    - name: Volume group
+      community.general.lvg:
+        vg: vg_data
+        pvs: "{{ data_disk }}"
+
+    - name: Logical volume (resizefs lets you grow it later by raising lv_size)
+      community.general.lvol:
+        vg: vg_data
+        lv: lv_exports
+        size: "{{ lv_size }}"
+        resizefs: true
+
+    - name: Filesystem
+      community.general.filesystem:
+        fstype: xfs
+        dev: /dev/vg_data/lv_exports
+
+    - name: Mount persistently
+      ansible.posix.mount:
+        path: /data/exports
+        src: /dev/vg_data/lv_exports
+        fstype: xfs
+        state: mounted

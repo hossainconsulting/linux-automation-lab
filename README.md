@@ -20,6 +20,8 @@ RHEL 9, ansible-core 2.14, VirtualBox linked clones on an internal network.
 
 - [x] **P05: Service desk user lifecycle (onboarding and leaver)**: data-driven onboarding of `alice`, `bob`, and `chen` on `webservers` in group `servicedesk` with SSH keys, 90-day password ageing, `visudo`-validated `httpd`-only sudo, and an audit-safe leaver playbook (`password_lock`, account expiry, key removal), both verified idempotent (`changed=0` on rerun). See `playbooks/p05-onboarding.yml`, `playbooks/p05-leaver.yml`, `docs/tickets/TKT-204.md`, and `docs/runbooks/p05-user-lifecycle.md`.
 
+- [x] **P06: Persistent LVM exports volume and live online grow**: 5 GB data disk (`/dev/sdb`) provisioned as `vg_data/lv_exports` (XFS mounted at `/data/exports`) manually on `node2` and declaratively on `node3` via `community.general` (`lvg`, `lvol` with `resizefs: true`, `filesystem`) plus `ansible.posix.mount` and a missing-disk `assert` guard, extended live from `2.0G` to `3.0G`, verified idempotent (`changed=0` on rerun) and persistent after reboot on both nodes. See `playbooks/p06-storage.yml`, `docs/tickets/TKT-231.md`, and `docs/runbooks/p06-extend-volume.md`.
+
 ## Contributors
 
 - **Hemayet Hossain** — owner, decision-maker and maintainer.
