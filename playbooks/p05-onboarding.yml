@@ -1,0 +1,34 @@
+---
+- name: P05 - onboard service desk starters
+  hosts: webservers
+  become: true
+  vars:
+    starters: [alice, bob, chen]
+  tasks:
+    - name: Ensure the servicedesk group exists
+      ansible.builtin.group:
+        name: servicedesk
+        state: present
+
+    - name: Create starter accounts
+      ansible.builtin.user:
+        name: "{{ item }}"
+        groups: servicedesk
+        append: true
+        shell: /bin/bash
+        password_expire_max: 90
+      loop: "{{ starters }}"
+
+    - name: Install their public keys
+      ansible.posix.authorized_key:
+        user: "{{ item }}"
+        key: "{{ lookup('ansible.builtin.file', playbook_dir + '/files/keys/' + item + '.pub') }}"
+      loop: "{{ starters }}"
+
+    - name: Allow servicedesk to restart and check httpd only
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/servicedesk
+        content: |
+          %servicedesk ALL=(root) NOPASSWD: /usr/bin/systemctl restart httpd, /usr/bin/systemctl status httpd
+        mode: '0440'
+        validate: /usr/sbin/visudo -cf %s

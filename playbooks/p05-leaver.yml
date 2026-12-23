@@ -1,0 +1,18 @@
+---
+- name: P05 - offboard a leaver (lock, do not delete)
+  hosts: webservers
+  become: true
+  vars:
+    leaver: chen
+  tasks:
+    - name: Lock the account and expire it
+      ansible.builtin.user:
+        name: "{{ leaver }}"
+        password_lock: true
+        expires: 86400
+
+    - name: Remove the SSH key
+      ansible.posix.authorized_key:
+        user: "{{ leaver }}"
+        key: "{{ lookup('ansible.builtin.file', playbook_dir + '/files/keys/' + leaver + '.pub') }}"
+        state: absent
