@@ -1,0 +1,81 @@
+---
+- name: P07 - app on 8081 with SELinux enforcing
+  hosts: node3
+  become: true
+  tasks:
+    - name: Install packages
+      ansible.builtin.dnf:
+        name: [httpd, policycoreutils-python-utils, python3-libsemanage, firewalld]
+        state: present
+
+    - name: SELinux must be enforcing
+      ansible.posix.selinux:
+        policy: targeted
+        state: enforcing
+
+    - name: Allow httpd on 8081
+      community.general.seport:
+        ports: 8081
+        proto: tcp
+        setype: http_port_t
+        state: present
+
+    - name: File context for the app folder
+      community.general.sefcontext:
+        target: '/srv/app/www(/.*)?'
+        setype: httpd_sys_content_t
+        state: present
+
+    - name: Create the app folder with the web content label
+      ansible.builtin.file:
+        path: /srv/app/www
+        state: directory
+        mode: '0755'
+        setype: httpd_sys_content_t
+
+    - name: App page
+      ansible.builtin.copy:
+        dest: /srv/app/www/index.html
+        content: |
+          P07 app is up on {{ inventory_hostname }}
+        mode: '0644'
+        setype: httpd_sys_content_t
+
+    - name: Apache vhost on 8081
+      ansible.builtin.copy:
+        dest: /etc/httpd/conf.d/app.conf
+        content: |
+          Listen 8081
+          <VirtualHost *:8081>
+              DocumentRoot /srv/app/www
+              <Directory /srv/app/www>
+                  Require all granted
+              </Directory>
+          </VirtualHost>
+        mode: '0644'
+      notify: Restart httpd
+
+    - name: Make sure firewalld is running
+      ansible.builtin.service:
+        name: firewalld
+        state: started
+        enabled: true
+
+    - name: Firewall, permanent and now
+      ansible.posix.firewalld:
+        port: 8081/tcp
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Start httpd
+      ansible.builtin.service:
+        name: httpd
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart httpd
+      ansible.builtin.service:
+        name: httpd
+        state: restarted
