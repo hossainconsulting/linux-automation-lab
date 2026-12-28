@@ -22,6 +22,8 @@ RHEL 9, ansible-core 2.14, VirtualBox linked clones on an internal network.
 
 - [x] **P06: Persistent LVM exports volume and live online grow**: 5 GB data disk (`/dev/sdb`) provisioned as `vg_data/lv_exports` (XFS mounted at `/data/exports`) manually on `node2` and declaratively on `node3` via `community.general` (`lvg`, `lvol` with `resizefs: true`, `filesystem`) plus `ansible.posix.mount` and a missing-disk `assert` guard, extended live from `2.0G` to `3.0G`, verified idempotent (`changed=0` on rerun) and persistent after reboot on both nodes. See `playbooks/p06-storage.yml`, `docs/tickets/TKT-231.md`, and `docs/runbooks/p06-extend-volume.md`.
 
+- [x] **P07: SELinux and firewalld service outage on port 8081**: reproduced `httpd` port `8081` failure under SELinux `Enforcing` on `node2`, captured the `name_bind` AVC denial (`httpd_t` -> `transproxy_port_t`) and `var_t` file context on `/srv/app/www`, applied persistent `semanage port`/`fcontext`, `restorecon`, and `firewalld` fixes manually on `node2` and declaratively on `node3` via `playbooks/p07-selinux-firewall.yml` (`ok=11 changed=0` on rerun, both nodes serving HTTP 200 on `8081` with SELinux `Enforcing`). See `playbooks/p07-selinux-firewall.yml`, `docs/tickets/TKT-262.md`, and `docs/runbooks/p07-selinux-triage.md`.
+
 ## Contributors
 
 - **Hemayet Hossain** — owner, decision-maker and maintainer.
