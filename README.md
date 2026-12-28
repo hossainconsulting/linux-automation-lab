@@ -24,6 +24,8 @@ RHEL 9, ansible-core 2.14, VirtualBox linked clones on an internal network.
 
 - [x] **P07: SELinux and firewalld service outage on port 8081**: reproduced `httpd` port `8081` failure under SELinux `Enforcing` on `node2`, captured the `name_bind` AVC denial (`httpd_t` -> `transproxy_port_t`) and `var_t` file context on `/srv/app/www`, applied persistent `semanage port`/`fcontext`, `restorecon`, and `firewalld` fixes manually on `node2` and declaratively on `node3` via `playbooks/p07-selinux-firewall.yml` (`ok=11 changed=0` on rerun, both nodes serving HTTP 200 on `8081` with SELinux `Enforcing`). See `playbooks/p07-selinux-firewall.yml`, `docs/tickets/TKT-262.md`, and `docs/runbooks/p07-selinux-triage.md`.
 
+- [x] **P08: Nightly cleanup timer, self-healing httpd, and persistent logs**: deployed `export-cleanup.timer` (`02:00` nightly, `Persistent=true`) and `export-cleanup.service` (removes `/var/tmp/exports` files older than 7 days), `httpd` drop-in (`Restart=on-failure`, `RestartSec=5`), persistent `/var/log/journal` across reboots, handler-gated `daemon_reload`, and a comparison `disk-report` cron job via `playbooks/p08-systemd.yml` (`ok=10 changed=0` on rerun on `node2` and `node3`; live-verified cleanup, 5-second `httpd` auto-recovery after `pkill -9`, and multi-boot journal history after reboot). See `playbooks/p08-systemd.yml`, `docs/tickets/TKT-288.md`, and `docs/runbooks/p08-systemd-timers-and-logs.md`.
+
 ## Contributors
 
 - **Hemayet Hossain** — owner, decision-maker and maintainer.
