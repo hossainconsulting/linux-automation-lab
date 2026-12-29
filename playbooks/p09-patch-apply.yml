@@ -1,0 +1,37 @@
+---
+- name: P09 - apply security updates, one node at a time
+  hosts: prod
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+  tasks:
+    - name: Ensure dnf-utils is installed for needs-restarting
+      ansible.builtin.dnf:
+        name: dnf-utils
+        state: present
+
+    - name: Apply security updates only
+      ansible.builtin.dnf:
+        name: "*"
+        security: true
+        state: latest
+
+    - name: Check whether a reboot is required
+      ansible.builtin.command: needs-restarting -r
+      register: reboot_check
+      changed_when: false
+      failed_when: reboot_check.rc not in [0, 1]
+
+    - name: Reboot node only if required
+      ansible.builtin.reboot:
+        reboot_timeout: 600
+      when: reboot_check.rc == 1
+
+    - name: Gather service state
+      ansible.builtin.service_facts:
+
+    - name: Post-check key services before moving to next node
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['services']['sshd.service']['state'] == 'running'
+          - ansible_facts['services']['firewalld.service']['state'] == 'running'

@@ -1,0 +1,33 @@
+---
+- name: P09 - health report and nightly /etc backup
+  hosts: prod
+  become: true
+  tasks:
+    - name: Install the scripts
+      ansible.builtin.copy:
+        src: "files/{{ item }}"
+        dest: "/usr/local/bin/{{ item }}"
+        mode: '0755'
+      loop:
+        - health.sh
+        - etc-backup.sh
+
+    - name: Nightly /etc backup at 01:30
+      ansible.builtin.cron:
+        name: etc-backup
+        minute: "30"
+        hour: "1"
+        job: /usr/local/bin/etc-backup.sh
+
+    - name: Run the health report now
+      ansible.builtin.command: /usr/local/bin/health.sh
+      register: health
+      changed_when: false
+
+    - name: Keep the report on the control node
+      ansible.builtin.copy:
+        content: "{{ health.stdout }}\n"
+        dest: "{{ playbook_dir }}/../reports/health-{{ inventory_hostname }}.txt"
+        mode: '0644'
+      delegate_to: localhost
+      become: false

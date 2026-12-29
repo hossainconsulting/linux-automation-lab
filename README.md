@@ -26,6 +26,8 @@ RHEL 9, ansible-core 2.14, VirtualBox linked clones on an internal network.
 
 - [x] **P08: Nightly cleanup timer, self-healing httpd, and persistent logs**: deployed `export-cleanup.timer` (`02:00` nightly, `Persistent=true`) and `export-cleanup.service` (removes `/var/tmp/exports` files older than 7 days), `httpd` drop-in (`Restart=on-failure`, `RestartSec=5`), persistent `/var/log/journal` across reboots, handler-gated `daemon_reload`, and a comparison `disk-report` cron job via `playbooks/p08-systemd.yml` (`ok=10 changed=0` on rerun on `node2` and `node3`; live-verified cleanup, 5-second `httpd` auto-recovery after `pkill -9`, and multi-boot journal history after reboot). See `playbooks/p08-systemd.yml`, `docs/tickets/TKT-288.md`, and `docs/runbooks/p08-systemd-timers-and-logs.md`.
 
+- [x] **P09: Monthly patch window, nightly /etc backups, and health report**: pre-change security report (`654`/`644`/`654` advisory lines on `node1`-`node3`), offline `pre-chg-0009` VirtualBox snapshots, serial security-only patching (`serial: 1`, `max_fail_percentage: 0`) with `needs-restarting -r` reboot logic and `sshd`/`firewalld` post-checks (`ok=7 changed=3 failed=0` on all nodes, `0` advisories after, kernel `5.14.0-741.38.1.el9_9`), web tier kept serving through HAProxy, and a rehearsed snapshot rollback and roll-forward on `node2`. Added `etc-backup.sh` (nightly `01:30`, 14-day retention) and `health.sh` deployed by Ansible. See `playbooks/p09-patch-report.yml`, `playbooks/p09-patch-apply.yml`, `playbooks/p09-ops.yml`, and `docs/changes/CHG-0009.md`.
+
 ## Contributors
 
 - **Hemayet Hossain** — owner, decision-maker and maintainer.
