@@ -28,6 +28,8 @@ RHEL 9, ansible-core 2.14, VirtualBox linked clones on an internal network.
 
 - [x] **P09: Monthly patch window, nightly /etc backups, and health report**: pre-change security report (`654`/`644`/`654` advisory lines on `node1`-`node3`), offline `pre-chg-0009` VirtualBox snapshots, serial security-only patching (`serial: 1`, `max_fail_percentage: 0`) with `needs-restarting -r` reboot logic and `sshd`/`firewalld` post-checks (`ok=7 changed=3 failed=0` on all nodes, `0` advisories after, kernel `5.14.0-741.38.1.el9_9`), web tier kept serving through HAProxy, and a rehearsed snapshot rollback and roll-forward on `node2`. Added `etc-backup.sh` (nightly `01:30`, 14-day retention) and `health.sh` deployed by Ansible. See `playbooks/p09-patch-report.yml`, `playbooks/p09-patch-apply.yml`, `playbooks/p09-ops.yml`, and `docs/changes/CHG-0009.md`.
 
+- [x] **P10: On-call incident drills with blameless postmortems**: three unannounced web tier outages triggered by a hidden chaos playbook, each triaged with a fixed first-five-minutes order (impact, service, logs, firewall, SELinux, config, load balancer), restored, communicated with timed stakeholder updates, and closed only after 30 seconds of HTTP 200 through HAProxy. INC-0001 invalid Apache config (~1h 38m), INC-0002 same config fault repeated (~12m), INC-0003 `httpd` stopped and disabled (~9m). See `docs/runbooks/triage-first-five-minutes.md`, `docs/postmortems/INC-0001.md` to `INC-0003.md`, and `docs/incidents/`.
+
 ## Contributors
 
 - **Hemayet Hossain** — owner, decision-maker and maintainer.
