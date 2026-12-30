@@ -30,6 +30,8 @@ RHEL 9, ansible-core 2.14, VirtualBox linked clones on an internal network.
 
 - [x] **P10: On-call incident drills with blameless postmortems**: three unannounced web tier outages triggered by a hidden chaos playbook, each triaged with a fixed first-five-minutes order (impact, service, logs, firewall, SELinux, config, load balancer), restored, communicated with timed stakeholder updates, and closed only after 30 seconds of HTTP 200 through HAProxy. INC-0001 invalid Apache config (~1h 38m), INC-0002 same config fault repeated (~12m), INC-0003 `httpd` stopped and disabled (~9m). See `docs/runbooks/triage-first-five-minutes.md`, `docs/postmortems/INC-0001.md` to `INC-0003.md`, and `docs/incidents/`.
 
+- [x] **P11: CI lint checks and a rootless container service**: GitHub Actions runs pinned `yamllint` and `ansible-lint` on every pull request (about 30-50 seconds), proved by a deliberately broken pull request that failed. A rootless Podman web container runs under systemd through a Quadlet file on port `8080` and comes back after a reboot. [![lint](https://github.com/hossainconsulting/linux-automation-lab/actions/workflows/lint.yml/badge.svg)](https://github.com/hossainconsulting/linux-automation-lab/actions/workflows/lint.yml) See `.github/workflows/lint.yml`, `containers/web.container`, `docs/runbooks/p11-containers.md`, and `docs/tickets/TKT-402.md`.
+
 ## Contributors
 
 - **Hemayet Hossain** — owner, decision-maker and maintainer.
