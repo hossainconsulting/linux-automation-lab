@@ -4,4 +4,4 @@
   tasks:
     - name: Unclosed bracket
       ansible.builtin.debug:
-        msg: [unclosed
+        msg: [fixed]
