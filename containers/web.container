@@ -1,0 +1,15 @@
+[Unit]
+Description=P11 trial web container
+
+[Container]
+ContainerName=web
+Image=registry.access.redhat.com/ubi9/httpd-24:1
+PublishPort=8080:8080
+Volume=%h/web-content:/var/www/html:ro,Z
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

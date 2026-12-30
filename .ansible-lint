@@ -1,0 +1,11 @@
+---
+profile: basic
+exclude_paths:
+  - collections/
+  - .github/
+  - playbooks/p02-baseline.yml
+  - playbooks/p04-users-sudo.yml
+  - vars/p04-vault.yml
+# Existing roles use haproxy_* and p04_* names; report as a warning only.
+warn_list:
+  - var-naming[no-role-prefix]
