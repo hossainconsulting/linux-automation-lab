@@ -1,7 +1,0 @@
----
-- name: Deliberately broken playbook
-  hosts: webservers
-  tasks:
-    - name: Unclosed bracket
-      ansible.builtin.debug:
-        msg: [unclosed
