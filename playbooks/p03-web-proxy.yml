@@ -1,9 +1,18 @@
 ---
+# CHG-0010: one webserver at a time, stop on first failure, health check before the next node.
 - name: P03 - deploy Apache webservers on webservers group
   hosts: webservers
   become: true
+  serial: 1
+  max_fail_percentage: 0
   roles:
     - role: webserver
+  post_tasks:
+    - name: Health check answers 200 before moving to the next node
+      ansible.builtin.uri:
+        url: "http://localhost{{ webserver_health_path }}"
+        status_code: 200
+      check_mode: false
 
 - name: P03 - deploy HAProxy reverse proxy on proxy group
   hosts: proxy

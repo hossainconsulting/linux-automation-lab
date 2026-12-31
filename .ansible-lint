@@ -1,6 +1,7 @@
 ---
 profile: basic
 exclude_paths:
+  - site.yml
   - collections/
   - .github/
   - playbooks/p02-baseline.yml
