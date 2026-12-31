@@ -27,6 +27,13 @@
     mode: "0644"
   when: not ansible_check_mode or webserver_httpd_bin.stat.exists
 
+- name: Validate Apache configuration (httpd -t) before httpd is started
+  ansible.builtin.command: httpd -t
+  register: webserver_config_test
+  changed_when: false
+  check_mode: false
+  when: webserver_httpd_bin.stat.exists
+
 - name: Ensure httpd is started and enabled
   ansible.builtin.service:
     name: httpd

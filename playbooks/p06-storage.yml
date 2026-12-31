@@ -4,7 +4,7 @@
   become: true
   vars:
     data_disk: /dev/sdb
-    lv_size: 2g
+    lv_size: 3g
   tasks:
     - name: Stop if the data disk is missing
       ansible.builtin.assert:
