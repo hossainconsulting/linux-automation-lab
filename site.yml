@@ -1,0 +1,15 @@
+---
+# Whole estate in dependency order. P01 bootstrap and P05 joiner/leaver are excluded:
+# P01 runs as hemayet before the ansible account exists, and P05 changes user state on purpose.
+- name: Baseline and hardening
+  ansible.builtin.import_playbook: playbooks/p02-baseline.yml
+- name: Web tier and load balancer
+  ansible.builtin.import_playbook: playbooks/p03-web-proxy.yml
+- name: Users, sudo and vault
+  ansible.builtin.import_playbook: playbooks/p04-users-sudo.yml
+- name: Exports volume
+  ansible.builtin.import_playbook: playbooks/p06-storage.yml
+- name: App on 8081 with SELinux
+  ansible.builtin.import_playbook: playbooks/p07-selinux-firewall.yml
+- name: Timers, self-healing httpd, persistent logs
+  ansible.builtin.import_playbook: playbooks/p08-systemd.yml
